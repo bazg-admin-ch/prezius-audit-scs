@@ -1,0 +1,10 @@
+<qd-section [config]="sectionConfig" data-test-id="audit-progress-section">
+  @if (store.loading()) {
+    <qd-spinner data-test-id="audit-progress-loading"></qd-spinner>
+  } @else if (store.error()) {
+    <p role="alert">{{ 'i18n.detail.progress.error' | translate }}</p>
+    <button qdButton type="button" (click)="reload()">{{ 'i18n.detail.progress.retry' | translate }}</button>
+  } @else if (store.steps().length > 0) {
+    <qd-table [config]="tableConfig" [data]="data()"></qd-table>
+  }
+</qd-section>

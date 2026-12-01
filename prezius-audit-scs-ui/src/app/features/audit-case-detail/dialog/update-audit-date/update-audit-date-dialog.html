@@ -1,0 +1,49 @@
+<qd-dialog data-test-id="update-audit-date-dialog">
+  <form class="update-audit-date-form" [formGroup]="form">
+    <qd-dropdown
+      data-test-id="update-audit-date-duration"
+      formControlName="auditDurationInDays"
+      [config]="durationConfig"
+    ></qd-dropdown>
+    <qd-datepicker
+      data-test-id="update-audit-date-start"
+      formControlName="auditOn"
+      [config]="startDateConfig"
+    ></qd-datepicker>
+    <qd-datepicker
+      data-test-id="update-audit-date-end"
+      formControlName="auditUntil"
+      [config]="endDateConfig"
+    ></qd-datepicker>
+
+    <qd-page-info-banner data-test-id="update-audit-date-info-banner" [config]="infoBannerConfig"></qd-page-info-banner>
+
+    @if (detailStore.auditDateUpdateError(); as error) {
+      <p class="error" data-test-id="update-audit-date-error">
+        {{ 'i18n.detail.updateAuditDate.error' | translate }} ({{ error.status }})
+      </p>
+    }
+  </form>
+
+  <qd-dialog-action>
+    <button
+      qdButton
+      qdButtonGhost
+      color="secondary"
+      type="button"
+      data-test-id="update-audit-date-cancel"
+      (click)="cancel()"
+    >
+      {{ 'i18n.detail.updateAuditDate.cancel' | translate }}
+    </button>
+    <button
+      qdButton
+      type="button"
+      data-test-id="update-audit-date-submit"
+      [disabled]="form.invalid || detailStore.auditDateUpdatePending()"
+      (click)="submit()"
+    >
+      {{ 'i18n.detail.updateAuditDate.submit' | translate }}
+    </button>
+  </qd-dialog-action>
+</qd-dialog>

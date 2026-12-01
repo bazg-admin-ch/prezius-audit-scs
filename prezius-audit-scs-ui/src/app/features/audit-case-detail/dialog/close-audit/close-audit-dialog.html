@@ -1,0 +1,43 @@
+<qd-dialog>
+  @if (loading()) {
+    <qd-spinner data-test-id="close-audit-loading"></qd-spinner>
+  } @else {
+    <qd-text-section>
+      <qd-text-section-paragraph data-test-id="close-audit-notice">
+        {{ 'i18n.detail.closeAudit.notice' | translate }}
+      </qd-text-section-paragraph>
+      <qd-text-section-headline>
+        {{ 'i18n.detail.closeAudit.question' | translate }}
+      </qd-text-section-headline>
+      @if (error(); as requestError) {
+        <qd-text-section-paragraph data-test-id="close-audit-error">
+          {{ 'i18n.detail.closeAudit.error' | translate }} ({{ requestError.status }})
+        </qd-text-section-paragraph>
+      }
+    </qd-text-section>
+  }
+
+  <qd-dialog-action>
+    <button
+      qdButton
+      qdButtonGhost
+      color="secondary"
+      type="button"
+      [disabled]="loading()"
+      (click)="cancel()"
+      data-test-id="close-audit-cancel"
+    >
+      {{ 'i18n.detail.closeAudit.cancel' | translate }}
+    </button>
+    <button
+      qdButton
+      color="primary"
+      type="button"
+      [disabled]="loading()"
+      (click)="confirm()"
+      data-test-id="close-audit-confirm"
+    >
+      {{ 'i18n.detail.closeAudit.confirm' | translate }}
+    </button>
+  </qd-dialog-action>
+</qd-dialog>

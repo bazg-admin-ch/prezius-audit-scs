@@ -1,0 +1,7 @@
+spring:
+  config:
+    import:
+      - "jeap-app-config-aws:"
+      - "jeap-aws-secretsmanager:prezius-audit-scs?prefix=secretsmanager."
+      - "optional:jeap-aws-secretsmanager:prezius-audit-scs-signing?prefix=secretsmanager."
+      - "jeap-aws-secretsmanager:shared/credential-context?prefix=secretsmanager-shared."

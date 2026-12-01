@@ -1,0 +1,106 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:prezius_audit_scs;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    properties:
+      hibernate:
+        default_schema: PUBLIC
+  flyway:
+    default-schema: PUBLIC
+    locations: classpath:db/migration/common,classpath:db/migration/h2
+  security:
+    oauth2:
+      client:
+        registration:
+          datahub-client:
+            client-id: "datahub-client"
+            client-secret: "secret"
+            authorization-grant-type: "client_credentials"
+            provider: "default-provider"
+          prezius-audit-service:
+            client-id: "prezius-audit-service"
+            client-secret: "secret"
+            authorization-grant-type: "client_credentials"
+            provider: "default-provider"
+        provider:
+          default-provider:
+            token-uri: "http://localhost:8181/token"
+
+frontend:
+  auth:
+    authority: dummy
+    applicationUrl: http://localhost:4265/
+    logoutRedirectUri: http://localhost:4265/
+    mockPams: true
+    pamsEnvironment: DEV
+    use-auto-login: false
+    pams-app-id: someAppId
+    silent-renew: false
+
+prezius-urls:
+  input-service-root-url: http://localhost:4205/prezius-input/
+  register-service-root-url: http://localhost:4290/prezius-register/
+  application-service-root-url: http://localhost:4297/prezius-application/
+  matchmaking-service-root-url: http://localhost:4221/prezius-matchmaking/
+  billing-service-root-url: http://localhost:4203/prezius-billing/
+  reporting-service-root-url: http://localhost:4206/prezius-reporting/
+  order-service-root-url: http://localhost:4200/prezius-order/
+  analysis-service-root-url: http://localhost:4269/prezius-analysis/
+  audit-service-root-url: http://localhost:4265/prezius-audit
+
+adapter:
+  chartera-output:
+    ui-base-url: https://chartera.example.test
+  datahub:
+    api-url: "http://localhost:9999/api/v4/businesspartner"
+    business-partner-role-emk-code: "ZKH16"
+  prezius:
+    register:
+      api-url: "http://localhost:8889/prezius-register"
+      client-id: ${adapter.prezius.client-id}
+    application:
+      api-url: "http://localhost:8888/prezius-application"
+      client-id: ${adapter.prezius.client-id}
+
+jeap:
+  reaction:
+    observer:
+      enabled: false
+  security:
+    oauth2:
+      resourceserver:
+        authorization-server:
+          issuer: "http://localhost:8181"
+          jwk-set-uri: "${jeap.security.oauth2.resourceserver.authorization-server.issuer}/.well-known/jwks.json"
+  messaging:
+    kafka:
+      embedded: false
+      message-type-encryption-disabled: true
+      cluster:
+        default:
+          bootstrapServers: "localhost:13666"
+          securityProtocol: PLAINTEXT
+          schemaRegistryUrl: "mock://my-registry"
+          schemaRegistryUsername: unused
+          schemaRegistryPassword: unused
+    authentication:
+      subscriber:
+        require-signature: false
+
+management:
+  health:
+    defaults:
+      enabled: false
+
+logging:
+  level:
+    org.apache.kafka.clients.NetworkClient: ERROR
+    org.apache.kafka.clients.admin.internals.AdminMetadataManager: ERROR
+    org.apache.kafka.clients.Metadata: ERROR
+
+togglz:
+  features:
+    PREZIUS_TEST_FEATURE_FLAG:
+      enabled: true

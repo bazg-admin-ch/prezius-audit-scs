@@ -1,0 +1,55 @@
+<qd-dialog data-test-id="cancel-audit-dialog">
+  @if (detailStore.cancelAuditPending()) {
+    <qd-spinner data-test-id="cancel-audit-loading"></qd-spinner>
+  } @else {
+    <qd-text-section>
+      <qd-text-section-headline>
+        {{ 'i18n.detail.cancelAudit.irreversible' | translate }}
+      </qd-text-section-headline>
+      <qd-text-section-paragraph>
+        {{ 'i18n.detail.cancelAudit.question' | translate }}
+      </qd-text-section-paragraph>
+      <form [formGroup]="form">
+        <qd-textarea
+          formControlName="cancelReason"
+          [config]="reasonConfig"
+          data-test-id="cancel-audit-reason"
+        ></qd-textarea>
+        @if (reasonControl.hasError('nonBlank') && reasonControl.touched) {
+          <p class="error" data-test-id="cancel-audit-reason-error">
+            {{ 'i18n.detail.cancelAudit.reasonRequired' | translate }}
+          </p>
+        }
+        @if (detailStore.cancelAuditError(); as error) {
+          <p class="error" data-test-id="cancel-audit-error">
+            {{ 'i18n.detail.cancelAudit.error' | translate }} ({{ error.status }})
+          </p>
+        }
+      </form>
+    </qd-text-section>
+  }
+
+  <qd-dialog-action>
+    <button
+      qdButton
+      qdButtonGhost
+      color="secondary"
+      type="button"
+      [disabled]="detailStore.cancelAuditPending()"
+      (click)="cancel()"
+      data-test-id="cancel-audit-cancel"
+    >
+      {{ 'i18n.detail.cancelAudit.cancel' | translate }}
+    </button>
+    <button
+      qdButton
+      color="critical"
+      type="button"
+      [disabled]="form.invalid || detailStore.cancelAuditPending()"
+      (click)="submit()"
+      data-test-id="cancel-audit-confirm"
+    >
+      {{ 'i18n.detail.cancelAudit.confirm' | translate }}
+    </button>
+  </qd-dialog-action>
+</qd-dialog>

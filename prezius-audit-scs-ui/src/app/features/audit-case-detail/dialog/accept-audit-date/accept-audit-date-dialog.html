@@ -1,0 +1,48 @@
+<qd-dialog data-test-id="accept-audit-date-dialog">
+  <qd-page-info-banner data-test-id="accept-audit-date-notice" [config]="infoBannerConfig"></qd-page-info-banner>
+  <p data-test-id="accept-audit-date-request">
+    {{ 'i18n.detail.acceptDate.requestedDate' | translate: { date: (requestedAuditOn | date: 'dd.MM.yyyy') } }}
+  </p>
+  <p>{{ 'i18n.detail.acceptDate.confirmation' | translate }}</p>
+  @if (acceptanceStore.error(); as error) {
+    <p class="error" data-test-id="accept-audit-date-error">
+      {{ 'i18n.detail.acceptDate.error' | translate }} ({{ error.status }})
+    </p>
+  }
+  @if (acceptanceStore.pending()) {
+    <qd-spinner data-test-id="accept-audit-date-loading"></qd-spinner>
+  }
+  <qd-dialog-action>
+    <button
+      qdButton
+      qdButtonGhost
+      color="secondary"
+      type="button"
+      [disabled]="acceptanceStore.pending()"
+      (click)="cancel()"
+      data-test-id="accept-audit-date-cancel"
+    >
+      {{ 'i18n.detail.acceptDate.cancel' | translate }}
+    </button>
+    <button
+      qdButton
+      color="critical"
+      type="button"
+      [disabled]="acceptanceStore.pending()"
+      (click)="alternatives()"
+      data-test-id="accept-audit-date-alternatives"
+    >
+      {{ 'i18n.detail.acceptDate.alternatives' | translate }}
+    </button>
+    <button
+      qdButton
+      color="primary"
+      type="button"
+      [disabled]="acceptanceStore.pending()"
+      (click)="accept()"
+      data-test-id="accept-audit-date-submit"
+    >
+      {{ 'i18n.detail.acceptDate.submit' | translate }}
+    </button>
+  </qd-dialog-action>
+</qd-dialog>

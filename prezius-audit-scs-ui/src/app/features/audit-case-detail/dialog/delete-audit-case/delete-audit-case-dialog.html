@@ -1,0 +1,39 @@
+<qd-dialog data-test-id="delete-audit-case-dialog">
+  <qd-text-section>
+    <qd-text-section-paragraph data-test-id="delete-audit-notice">{{
+      'i18n.deleteAudit.notice' | translate
+    }}</qd-text-section-paragraph>
+    <qd-text-section-headline>{{ 'i18n.deleteAudit.question' | translate }}</qd-text-section-headline>
+    @if (error()) {
+      <qd-text-section-paragraph role="alert" data-test-id="delete-audit-error">{{
+        errorKey() | translate
+      }}</qd-text-section-paragraph>
+    }
+  </qd-text-section>
+  @if (pending()) {
+    <qd-spinner data-test-id="delete-audit-pending"></qd-spinner>
+  }
+  <qd-dialog-action>
+    <button
+      qdButton
+      qdButtonGhost
+      color="secondary"
+      type="button"
+      [disabled]="pending()"
+      (click)="cancel()"
+      data-test-id="delete-audit-cancel"
+    >
+      {{ 'i18n.deleteAudit.cancel' | translate }}
+    </button>
+    <button
+      qdButton
+      color="critical"
+      type="button"
+      [disabled]="pending()"
+      (click)="confirm()"
+      data-test-id="delete-audit-confirm"
+    >
+      {{ 'i18n.deleteAudit.confirm' | translate }}
+    </button>
+  </qd-dialog-action>
+</qd-dialog>

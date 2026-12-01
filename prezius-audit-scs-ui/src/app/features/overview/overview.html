@@ -1,0 +1,11 @@
+<qd-page [config]="qdPageConfig()">
+  <qd-section [config]="qdSectionConfig">
+    @if (isEmployee() && store.eligiblePartnersError()) {
+      <p role="alert" data-test-id="overview-partners-error">{{ 'i18n.overview.partners.error' | translate }}</p>
+      <button qdButton type="button" (click)="store.loadEligiblePartners()" data-test-id="overview-partners-retry">
+        {{ 'i18n.overview.partners.retry' | translate }}
+      </button>
+    }
+    <qd-table [config]="qdTableConfig()" [qdConnectToFilter]="qdFilterConfig()"></qd-table>
+  </qd-section>
+</qd-page>

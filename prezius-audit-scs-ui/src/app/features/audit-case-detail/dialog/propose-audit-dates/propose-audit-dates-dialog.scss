@@ -1,0 +1,28 @@
+.propose-audit-dates-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.propose-audit-dates-form p {
+  margin: 0;
+}
+
+.date-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.date-option qd-datepicker {
+  min-width: 0;
+}
+
+.date-option span {
+  white-space: nowrap;
+}
+
+.error {
+  color: #b00020;
+}

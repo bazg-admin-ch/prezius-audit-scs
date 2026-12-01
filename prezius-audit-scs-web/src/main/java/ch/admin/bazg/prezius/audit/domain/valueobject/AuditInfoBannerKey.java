@@ -1,0 +1,31 @@
+package ch.admin.bazg.prezius.audit.domain.valueobject;
+
+public enum AuditInfoBannerKey {
+    SCHEDULE_REQUIRED,
+    AUDIT_DATE_CONFIRMATION_REQUIRED,
+    AWAITING_AUDIT_PROPOSAL,
+    AUDIT_DATE_PROPOSALS_REQUIRED,
+    AUDIT_DATE_ACCEPTANCE_REQUIRED,
+    AWAITING_EMK_CONFIRMATION,
+    INITIAL_DOCUMENTS_REQUIRED,
+    DOCUMENTS_REQUIRED,
+    SUBMIT_DOCUMENTS_FOR_REVIEW,
+    INITIAL_DOCUMENTS_SUBMITTED,
+    DOCUMENTS_SUBMITTED,
+    AUDIT_ONGOING,
+    UPLOAD_REPORT,
+    CLOSE_AUDIT,
+    CLOSED,
+    CANCELED;
+
+    public int businessPartnerPriority() {
+        return switch (this) {
+            case AUDIT_ONGOING, CLOSED, CANCELED -> 50;
+            case AUDIT_DATE_PROPOSALS_REQUIRED, AUDIT_DATE_ACCEPTANCE_REQUIRED -> 40;
+            case INITIAL_DOCUMENTS_REQUIRED, DOCUMENTS_REQUIRED, SUBMIT_DOCUMENTS_FOR_REVIEW -> 30;
+            case AWAITING_EMK_CONFIRMATION -> 20;
+            case DOCUMENTS_SUBMITTED -> 10;
+            default -> 0;
+        };
+    }
+}

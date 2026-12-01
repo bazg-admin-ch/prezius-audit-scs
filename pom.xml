@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>ch.admin.bit.jeap</groupId>
+        <artifactId>jeap-spring-boot-parent</artifactId>
+        <version>41.38.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>ch.admin.bazg.prezius</groupId>
+    <artifactId>prezius-audit-scs</artifactId>
+    <version>1.0.1-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <description>Prezius audit service</description>
+
+    <url>https://github.com/bazg-admin-ch/prezius-audit-scs</url>
+    <organization>
+        <name>Bundesamt für Zoll und Grenzsicherheit BAZG</name>
+        <url>https://www.bazg.admin.ch</url>
+    </organization>
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+        </license>
+    </licenses>
+    <scm>
+        <connection>scm:git:https://github.com/bazg-admin-ch/prezius-audit-scs.git</connection>
+        <url>https://github.com/bazg-admin-ch/prezius-audit-scs</url>
+    </scm>
+
+    <properties>
+        <openapi.generator.version>7.27.0</openapi.generator.version>
+    </properties>
+
+    <modules>
+        <module>prezius-audit-scs-ui</module>
+        <module>prezius-audit-scs-ui-api</module>
+        <module>prezius-audit-scs-web</module>
+    </modules>
+
+    <build>
+        <plugins>
+            <!-- Policy and versions are managed by the jEAP parent. -->
+            <plugin>
+                <groupId>org.honton.chas</groupId>
+                <artifactId>license-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>license-maven-plugin</artifactId>
+                <configuration>
+                    <missingFile>${project.build.directory}/license-missing.properties</missingFile>
+                    <!-- Recheck missing metadata even when generated files are up to date. -->
+                    <force>true</force>
+                </configuration>
+                <executions>
+                    <!-- Aggregate only at the reactor root; module reports stay in target. -->
+                    <execution>
+                        <id>default-cli</id>
+                        <inherited>false</inherited>
+                        <phase>generate-resources</phase>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

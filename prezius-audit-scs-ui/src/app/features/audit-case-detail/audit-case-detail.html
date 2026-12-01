@@ -1,0 +1,101 @@
+<qd-page [config]="pageConfig()">
+  @if (detailStore.detailError(); as error) {
+    <qd-section data-test-id="audit-case-detail-error">
+      <p>{{ 'i18n.detail.error' | translate }} ({{ error.status }})</p>
+    </qd-section>
+  }
+
+  @if (!detailStore.detailError() && !detailStore.detailLoaded()) {
+    <qd-section data-test-id="audit-case-detail-loading">
+      <qd-spinner></qd-spinner>
+    </qd-section>
+  }
+
+  @if (detailStore.bannerError() || (loadedDetail() && (!detailStore.bannerLoaded() || infoBanners().length > 0))) {
+    <qd-section data-test-id="audit-case-info-banner-section">
+      @if (detailStore.bannerError(); as error) {
+        <p data-test-id="audit-case-info-banner-error">
+          {{ 'i18n.detail.infoBanner.error' | translate }} ({{ error.status }})
+        </p>
+      } @else if (!detailStore.bannerLoaded()) {
+        <qd-spinner data-test-id="audit-case-info-banner-loading"></qd-spinner>
+      } @else {
+        @for (banner of infoBanners(); track banner.key) {
+          <div data-test-id="audit-case-info-banner-slot">
+            <app-info-banner
+              [state]="banner.state"
+              [title]="banner.title"
+              [text]="banner.text"
+              [actionEnabled]="infoBannerAction(banner) !== null"
+              (actionSelected)="selectInfoBannerAction(banner)"
+            ></app-info-banner>
+          </div>
+        }
+      }
+    </qd-section>
+  }
+
+  @if (loadedDetail(); as detail) {
+    <qd-section [config]="appointmentSectionConfig" data-test-id="audit-case-appointment-details">
+      <div class="detail-grid">
+        <div class="detail-field">
+          <span class="detail-label">{{ 'i18n.detail.appointment.date' | translate }}</span>
+          <span>{{ detail.auditOn ? (detail.auditOn | date: 'dd.MM.yyyy') : '-' }}</span>
+        </div>
+        @if (detail.scheduling; as scheduling) {
+          <div class="detail-field" data-test-id="audit-case-appointment-request">
+            <span class="detail-label">{{ appointmentRequestLabelKey() | translate }}</span>
+            @if (scheduling.mode === SchedulingMode.DateRange) {
+              <span>
+                {{ scheduling.requestedRangeStartOn | date: 'dd.MM.yyyy' }} –
+                {{ scheduling.requestedRangeEndOn | date: 'dd.MM.yyyy' }}
+              </span>
+            } @else {
+              <span>{{ scheduling.requestedAuditOn | date: 'dd.MM.yyyy' }}</span>
+            }
+          </div>
+        }
+        <div class="detail-field">
+          <span class="detail-label">{{ 'i18n.detail.appointment.duration' | translate }}</span>
+          @if (detail.auditDuration !== undefined && detail.auditDuration !== null) {
+            <span>{{ detail.auditDuration }} {{ 'i18n.detail.appointment.durationUnit' | translate }}</span>
+          } @else {
+            <span>-</span>
+          }
+        </div>
+        <div class="detail-field">
+          <span class="detail-label">{{ 'i18n.detail.appointment.status.label' | translate }}</span>
+          <span>{{ appointmentStatusKey() | translate }}</span>
+        </div>
+      </div>
+    </qd-section>
+  }
+
+  @if (loadedDetail(); as detail) {
+    @if (authorizedAsEmployee()) {
+      <qd-section data-test-id="audit-case-business-partner">
+        <qd-contact-card [contactData]="contactData()" [hasPlaceholders]="false"></qd-contact-card>
+      </qd-section>
+    }
+  }
+
+  @if (loadedDetail(); as detail) {
+    @if (businessPartnerView() && detail.status !== AuditStatus.Canceled) {
+      <app-audit-progress-table [auditCase]="detail"></app-audit-progress-table>
+    }
+  }
+
+  @if (detailStore.actionsError(); as error) {
+    <qd-section data-test-id="audit-case-actions-error">
+      <p>{{ 'i18n.detail.actions.error' | translate }} ({{ error.status }})</p>
+    </qd-section>
+  }
+
+  @if (primaryAction(); as action) {
+    <div qdPageFooter data-test-id="audit-case-primary-action">
+      <button qdButton color="primary" type="button" [disabled]="!action.enabled" (click)="selectAction(action)">
+        {{ actionLabel(action) | translate }}
+      </button>
+    </div>
+  }
+</qd-page>

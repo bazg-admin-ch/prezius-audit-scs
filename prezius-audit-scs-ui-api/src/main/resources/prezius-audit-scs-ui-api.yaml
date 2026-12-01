@@ -1,0 +1,1268 @@
+openapi: 3.0.1
+info:
+  version: 1.0.0
+  title: Prezius Audit Service
+  description: REST API for Prezius Audit Service
+  contact:
+    name: jEAP
+    email: jEAP-Community@bit.admin.ch
+servers:
+  - url: http://localhost:8065/prezius-audit
+    description: Generated server url
+tags:
+  - name: AuditCase Lifecycle
+    description: Creation, deletion and status transitions of AuditCases
+  - name: Audit Scheduling
+    description: Endpoints for the audit date scheduling flow (Terminfindung)
+  - name: AuditCase Document Review
+    description: Endpoints for the document review of an AuditCase
+  - name: UI Info
+    description: Endpoints that will return calculated logic to use for the UI
+  - name: AuditCase Detail
+    description: Endpoints for displaying an audit case detail view
+  - name: Service URLs
+    description: URLs of related Prezius services
+paths:
+  /ui-api/service-urls:
+    get:
+      tags:
+        - Service URLs
+      summary: Get URLs of related services
+      operationId: getServiceUrls
+      responses:
+        '200':
+          description: URLs for the Prezius service navigation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceUrlsResponseDto'
+  /ui-api/audit-cases:
+    get:
+      summary: Search and list audit cases
+      description: >
+        Returns a paginated list of audit cases with filtering and sorting support.
+        For employees, all audit cases are returned. For business partners, only their own.
+      tags:
+        - UI Info
+      operationId: searchAuditCases
+      parameters:
+        - name: filter
+          in: query
+          description: QdFilter as JSON string
+          schema:
+            type: string
+        - name: sort
+          in: query
+          description: Sorting criteria (e.g. "sort=status,asc" or "sort=auditOn,desc")
+          schema:
+            type: string
+        - name: pageIndex
+          in: query
+          description: Zero-based page index
+          schema:
+            type: integer
+            default: 0
+        - name: pageSize
+          in: query
+          description: Number of items per page
+          schema:
+            type: integer
+            default: 10
+      security:
+        - bearerAuth:
+            - prezius_@auditcase_#read
+      responses:
+        '200':
+          description: Paginated list of audit cases
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetAuditCasesPageResponseDto'
+  /ui-api/manual-audit-cases:
+    post:
+      summary: Create a new manual AuditCase
+      description: >
+        Creates a new manual AuditCase in status PLANNING for the given business partner.
+        The business partner must have an active registration of an audit-eligible type
+        (MELTERS_LICENCE, ASSAYER_LICENCE, ADDITIONAL_LICENCE_FOR_TRADING_IN_BANKING).
+      tags:
+        - AuditCase Lifecycle
+      operationId: createManualAuditCase
+      security:
+        - bearerAuth:
+            - prezius_@auditcase_#create
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateManualAuditCaseRequestDto'
+      responses:
+        '201':
+          description: AuditCase created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    description: id of the newly created audit case
+        '400':
+          description: Invalid request (e.g. missing required fields)
+        '422':
+          description: Business partner is not eligible for a manual audit
+          content:
+            text/plain:
+              schema:
+                type: string
+        '403':
+          description: Only employees with global auditcase/create permission may create manual audits
+        '404':
+          description: Business partner not found locally
+        '503':
+          description: Business partner eligibility is currently unavailable
+          content:
+            text/plain:
+              schema:
+                type: string
+  /ui-api/audit-cases/eligible-business-partners:
+    get:
+      summary: Get business partners eligible for a manual audit
+      description: >
+        Returns a list of business partners that have an active registration of an
+        audit-eligible type (MELTERS_LICENCE, ASSAYER_LICENCE,
+        ADDITIONAL_LICENCE_FOR_TRADING_IN_BANKING). Used to populate the business
+        partner dropdown when creating a manual AuditCase.
+      tags:
+        - UI Info
+      operationId: getEligibleBusinessPartners
+      security:
+        - bearerAuth:
+            - prezius_@auditcase_#read
+      responses:
+        '200':
+          description: List of eligible business partners
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EligibleBusinessPartnerDto'
+        '403':
+          description: Only employees with global auditcase/read permission may list eligible partners
+        '503':
+          description: Business partner eligibility is currently unavailable
+          content:
+            text/plain:
+              schema:
+                type: string
+  /ui-api/manual-audit-cases/{auditCaseId}:
+    delete:
+      summary: Delete a manual auditCase in PLANNING if scheduling is null
+      tags:
+        - AuditCase Lifecycle
+      operationId: deleteManualAuditCase
+      parameters:
+        - name: auditCaseId
+          in: path
+          description: Identifier of the audit case
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@auditcase_#delete
+      responses:
+        '204':
+          description: No Content
+        '400':
+          description: Invalid audit case identifier
+        '403':
+          description: Only employees with global auditcase/delete permission may delete manual audits
+        '404':
+          description: Audit case not found
+        '409':
+          description: Conflict – only MANUAL cases in PLANNING with no scheduling can be deleted
+          content:
+            text/plain:
+              schema:
+                type: string
+  /ui-api/audit-cases/{auditCaseId}:
+    get:
+      summary: Retrieve an audit case by ID
+      description: >
+        Returns the audit case details including status, business partner info,
+        legal basis, and scheduling state.
+      tags:
+        - AuditCase Detail
+      operationId: getAuditCase
+      parameters:
+        - name: auditCaseId
+          in: path
+          description: UUID of the auditCase
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@auditcase_#read
+      responses:
+        '200':
+          description: The audit case details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditCaseDetailDto'
+        '404':
+          description: Audit case not found
+  /ui-api/audit-cases/{auditCaseId}/progress-table:
+    get:
+      summary: Get the audit progress table for the owning business partner
+      description: >
+        Returns scheduleAuditDate, submitAuditDocuments and performAudit in that order.
+        Only the owning business partner with auditcase/read permission may access this endpoint.
+        Employees are not permitted. Canceled audits return an empty steps array.
+      tags:
+        - UI Info
+      operationId: getAuditCaseProgressTable
+      parameters:
+        - name: auditCaseId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@auditcase_#read
+      responses:
+        '200':
+          description: Ordered progress steps, or no steps for a canceled audit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditCaseProgressTableResponseDto'
+        '403':
+          description: Missing read permission, employee actor or not the owning business partner
+        '404':
+          description: Audit case not found
+  /ui-api/audit-cases/{auditCaseId}/info-banner:
+    get:
+      summary: Retrieve the current info banner for the given audit case
+      description: >
+        Returns the info banner key to display for the current user (actor type)
+        based on the AuditCase status and scheduling state.
+      tags:
+        - UI Info
+      operationId: getAuditCaseInfoBanner
+      parameters:
+        - name: auditCaseId
+          in: path
+          description: UUID of the auditCase
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@auditcase_#read
+      responses:
+        '200':
+          description: The info banner to display (may be empty if no banner applies)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InfoBannerResponseDto'
+        '403':
+          description: Missing read permission or audit case not owned by the business partner
+        '404':
+          description: Audit case not found
+  /ui-api/audit-cases/{auditCaseId}/actions:
+    get:
+      summary: Retrieve all UI actions available for the given audit case
+      tags:
+        - AuditCase Detail
+      operationId: getAuditCaseActions
+      parameters:
+        - name: auditCaseId
+          in: path
+          description: UUID of the auditCase
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@auditcase_#read
+      responses:
+        '200':
+          description: A list of actions with metadata for rendering buttons
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetActionListResponseDto'
+  /ui-api/audit-cases/{auditCaseId}/transitions/start:
+    post:
+      summary: Start an auditCase
+      tags:
+        - AuditCase Lifecycle
+      operationId: startAuditCase
+      parameters:
+        - name: auditCaseId
+          in: path
+          description: Identifier of the audit case
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@auditcase_#update
+      responses:
+        '204':
+          description: No Content
+        '403':
+          description: Forbidden – only MA EMK users may start audit cases
+        '404':
+          description: Audit case not found
+        '409':
+          description: Conflict – invalid status transition
+          content:
+            text/plain:
+              schema:
+                type: string
+  /ui-api/audit-cases/{auditCaseId}/transitions/close:
+    post:
+      summary: Close an auditCase
+      description: Closes an auditCase in AUDIT_ONGOING. Only MA EMK users may close audit cases.
+      tags:
+        - AuditCase Lifecycle
+      operationId: closeAuditCase
+      parameters:
+        - name: auditCaseId
+          in: path
+          description: Identifier of the audit case
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@auditcase_#update
+      responses:
+        '204':
+          description: No Content
+        '403':
+          description: Forbidden – only MA EMK users may close audit cases
+        '404':
+          description: Audit case not found
+        '409':
+          description: Conflict – invalid status transition
+          content:
+            text/plain:
+              schema:
+                type: string
+  /ui-api/audit-cases/{auditCaseId}/document-review/requests:
+    post:
+      summary: Request new documents from the business partner
+      description: >
+        Flags the given uploaded files as incorrect, sets the document review to DOCUMENTS_REQUIRED,
+        notifies the business partner and publishes PreziusAuditDocumentsRequestedEvent.
+      tags:
+        - AuditCase Document Review
+      operationId: requestDocuments
+      parameters:
+        - name: auditCaseId
+          in: path
+          description: Identifier of the audit case
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@auditcase_#update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestDocumentsRequestDto'
+      responses:
+        '204':
+          description: No Content
+        '400':
+          description: Bad Request – missing or empty flaggedFileNames or remark
+        '403':
+          description: Forbidden – only MA EMK users may request documents
+        '404':
+          description: Audit case not found
+        '409':
+          description: Conflict – documents cannot be requested in the current state
+          content:
+            text/plain:
+              schema:
+                type: string
+  /ui-api/audit-cases/{auditCaseId}/document-review/submission:
+    post:
+      summary: Submit the uploaded documents for review (GP)
+      description: >
+        The business partner hands the newly uploaded documents to MA EMK for review.
+        Only valid while the document review is DOCUMENTS_REQUIRED and at least one tracked file
+        was uploaded after the last document request. Sets the document review to DOCUMENTS_SUBMITTED.
+      tags:
+        - AuditCase Document Review
+      operationId: submitDocumentsForReview
+      parameters:
+        - name: auditCaseId
+          in: path
+          description: Identifier of the audit case
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@auditcase_#update
+      responses:
+        '204':
+          description: No Content – documents submitted for review
+        '403':
+          description: Forbidden – missing auditcase/update role, MA EMK user, or not the owning business partner
+        '404':
+          description: Audit case not found
+        '409':
+          description: Conflict – review is not DOCUMENTS_REQUIRED or no file was uploaded after the last request
+          content:
+            text/plain:
+              schema:
+                type: string
+  /ui-api/audit-cases/{auditCaseId}/transitions/cancel:
+    post:
+      summary: Cancel an auditCase
+      description: >
+        Cancels an AuditCase from PLANNING, REVIEWING_DOCUMENTS or AUDIT_ONGOING,
+        including an unscheduled case in PLANNING.
+      tags:
+        - AuditCase Lifecycle
+      operationId: cancelAuditCase
+      parameters:
+        - name: auditCaseId
+          in: path
+          description: Identifier of the audit case
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@auditcase_#update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelAuditCaseRequestDto'
+      responses:
+        '204':
+          description: No Content
+        '409':
+          description: Conflict – invalid status transition
+          content:
+            text/plain:
+              schema:
+                type: string
+  /ui-api/audit-cases/{auditCaseId}/scheduling:
+    post:
+      summary: Start the audit scheduling flow
+      description: >
+        Starts or restarts the scheduling process for an AuditCase in PLANNING or
+        REVIEWING_DOCUMENTS. The MA specifies a scheduling mode (DATE_RANGE or
+        BINDING_REQUEST) and the corresponding date parameters. Replaces any existing
+        scheduling and notifies the business partner.
+      tags:
+        - Audit Scheduling
+      operationId: startAuditScheduling
+      parameters:
+        - name: auditCaseId
+          in: path
+          description: Identifier of the audit case
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@auditcase_#update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartAuditSchedulingRequestDto'
+      responses:
+        '204':
+          description: No Content – scheduling started
+        '400':
+          description: Invalid request, scheduling mode fields, dates, duration or message are invalid
+          content:
+            text/plain:
+              schema:
+                type: string
+        '403':
+          description: Forbidden – only MA EMK users may start or restart scheduling
+          content:
+            text/plain:
+              schema:
+                type: string
+        '404':
+          description: AuditCase not found
+        '409':
+          description: Conflict – AuditCase is not in PLANNING or REVIEWING_DOCUMENTS status
+          content:
+            text/plain:
+              schema:
+                type: string
+  /ui-api/audit-cases/{auditCaseId}/scheduling/proposals:
+    post:
+      summary: Propose audit dates (GP)
+      description: >
+        The authorized business partner proposes distinct, non-past audit start dates.
+        For DATE_RANGE mode, exactly 3 dates must be proposed, with the entire audit duration
+        (rounded up to calendar days) within the inclusive requested range. For BINDING_REQUEST
+        mode, 1 to 3 alternatives must start between the requested date and the earlier of
+        requested date + 60 days or registration expiry - 30 days (when present), inclusive.
+        Both modes store the proposals in proposedAuditDates and transition the scheduling
+        status to AWAITING_EMK_CONFIRMATION.
+      tags:
+        - Audit Scheduling
+      operationId: proposeAuditDates
+      parameters:
+        - name: auditCaseId
+          in: path
+          description: Identifier of the audit case
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@auditcase_#update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProposeAuditDatesRequestDto'
+      responses:
+        '204':
+          description: No Content – proposals submitted
+        '400':
+          description: Invalid input (wrong number of dates, duplicate, missing or past dates, or invalid business partner scope)
+        '403':
+          description: Missing auditcase/update role or not the authorized business partner
+        '404':
+          description: AuditCase not found
+        '409':
+          description: Scheduling state invalid or a proposal outside the allowed date range
+          content:
+            text/plain:
+              schema:
+                type: string
+  /ui-api/audit-cases/{auditCaseId}/scheduling/acceptance:
+    post:
+      summary: Accept the binding audit date request (GP)
+      description: >
+        The business partner accepts the requested binding date. Only valid for
+        BINDING_REQUEST mode when scheduling status is AWAITING_BP_RESPONSE.
+        Sets auditOn on the AuditCase and triggers the transition to REVIEWING_DOCUMENTS.
+      tags:
+        - Audit Scheduling
+      operationId: acceptAuditDateRequest
+      parameters:
+        - name: auditCaseId
+          in: path
+          description: Identifier of the audit case
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@auditcase_#update
+      responses:
+        '204':
+          description: No Content – binding date accepted, auditOn set
+        '403':
+          description: Missing auditcase/update role, MA EMK user, or not the authorized business partner
+        '404':
+          description: AuditCase not found
+        '409':
+          description: Conflict – not in BINDING_REQUEST mode or scheduling status is not AWAITING_BP_RESPONSE
+          content:
+            text/plain:
+              schema:
+                type: string
+  /ui-api/audit-cases/{auditCaseId}/scheduling/confirmation:
+    post:
+      summary: Confirm one of the proposed audit dates (MA)
+      description: >
+        The MA EMK confirms a non-past date proposed by the business partner.
+        Valid for both scheduling modes when scheduling status is AWAITING_EMK_CONFIRMATION
+        and the AuditCase is in PLANNING or REVIEWING_DOCUMENTS.
+        Sets auditOn, transitions the AuditCase to REVIEWING_DOCUMENTS and sends the
+        business partner a confirmation notification.
+      tags:
+        - Audit Scheduling
+      operationId: confirmAuditDate
+      parameters:
+        - name: auditCaseId
+          in: path
+          description: Identifier of the audit case
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@auditcase_#update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmAuditDateRequestDto'
+      responses:
+        '204':
+          description: No Content – date confirmed, auditOn set
+        '400':
+          description: Invalid request format or missing/invalid auditOn
+        '403':
+          description: Missing auditcase/update role or not an MA EMK user
+        '404':
+          description: AuditCase not found
+        '409':
+          description: Invalid scheduling/case status, date not among proposals or proposed date in the past
+          content:
+            text/plain:
+              schema:
+                type: string
+  /ui-api/audit-cases/{auditCaseId}/audit-date:
+    put:
+      summary: Change the audit date and duration directly
+      description: >
+        Allows ZEMK employees to change the planned audit date directly while
+        the AuditCase is in AUDIT_ONGOING. The business partner is not
+        notified and the AuditCase status remains unchanged.
+      tags:
+        - AuditCase Lifecycle
+      operationId: updateAuditDate
+      parameters:
+        - name: auditCaseId
+          in: path
+          description: Identifier of the audit case
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@auditcase_#update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - auditOn
+                - auditDurationInDays
+              properties:
+                auditOn:
+                  type: string
+                  format: date
+                  description: Start date of the audit; today or a future date
+                  example: "2026-08-15"
+                auditDurationInDays:
+                  type: number
+                  format: decimal
+                  multipleOf: 0.5
+                  minimum: 0.5
+                  maximum: 5
+                  description: Duration of the audit in days; allowed values are 0.5 to 5.0 in 0.5-day steps
+                  example: 2.0
+      responses:
+        '204':
+          description: No Content - audit date and duration updated
+        '400':
+          description: Invalid request, for example a past date or unsupported duration
+          content:
+            text/plain:
+              schema:
+                type: string
+        '403':
+          description: Forbidden - caller is not an authorized ZEMK employee
+          content:
+            text/plain:
+              schema:
+                type: string
+        '404':
+          description: AuditCase not found
+        '409':
+          description: Conflict - AuditCase is not in AUDIT_ONGOING
+          content:
+            text/plain:
+              schema:
+                type: string
+
+components:
+  schemas:
+    AuditCaseProgressTableResponseDto:
+      type: object
+      required:
+        - steps
+      properties:
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProgressStepDto'
+    ProgressStepDto:
+      type: object
+      required:
+        - labelKey
+        - stepState
+      properties:
+        labelKey:
+          type: string
+          description: Stable step identifier (scheduleAuditDate, submitAuditDocuments, performAudit)
+          example: scheduleAuditDate
+        stepState:
+          type: string
+          enum:
+            - COMPLETED
+            - ACTIVE
+            - UPCOMING
+    ServiceUrlsResponseDto:
+      type: object
+      required:
+        - preziusRegisterServiceBaseUrl
+        - preziusApplicationServiceBaseUrl
+        - preziusMatchmakingServiceBaseUrl
+        - preziusBillingServiceBaseUrl
+        - preziusReportingServiceBaseUrl
+        - preziusOrderServiceBaseUrl
+        - preziusAnalysisServiceBaseUrl
+      properties:
+        preziusRegisterServiceBaseUrl:
+          type: string
+        preziusApplicationServiceBaseUrl:
+          type: string
+        preziusMatchmakingServiceBaseUrl:
+          type: string
+        preziusBillingServiceBaseUrl:
+          type: string
+        preziusReportingServiceBaseUrl:
+          type: string
+        preziusOrderServiceBaseUrl:
+          type: string
+        preziusAnalysisServiceBaseUrl:
+          type: string
+        preziusInputServiceBaseUrl:
+          type: string
+          description: Input service root URL, if configured
+        charteraOutputBaseUrl:
+          type: string
+          description: Chartera Output frontend base URL without the /output context path, if configured
+    AuditStatus:
+      type: string
+      enum:
+        - PLANNING
+        - REVIEWING_DOCUMENTS
+        - AUDIT_ONGOING
+        - CLOSED
+        - CANCELED
+    AuditOrigin:
+      type: string
+      description: The origin that triggered the creation of the AuditCase
+      enum:
+        - MANUAL
+        - APPLICATION
+    LegalBasis:
+      type: string
+      description: The legal basis for the audit case
+      enum:
+        - EMKG
+        - GWG
+    ActorType:
+      type: string
+      description: The type of actor responsible for the next action
+      enum:
+        - EMPLOYEE_EMK
+        - BUSINESS_PARTNER
+    RegistrationDetailType:
+      type: string
+      enum:
+        - RESPONSIBILITY_MARK
+        - MELTERS_MARK
+        - INDIVIDUAL_MELTERS_MARK
+        - ASSAYERS_MARK
+        - COLLECTIVE_RESPONSIBILITY_MARK
+        - MELTERS_LICENCE
+        - INDIVIDUAL_MELTERS_LICENCE
+        - ASSAYER_LICENCE
+        - PURCHASE_LICENCE
+        - PURCHASE_REGISTRATION
+        - ADDITIONAL_LICENCE_FOR_TRADING_IN_BANKING
+        - AGREEMENT_TYPE_ONE
+        - AGREEMENT_TYPE_TWO
+      example: MELTERS_LICENCE
+    CreateManualAuditCaseRequestDto:
+      type: object
+      properties:
+        businessPartnerId:
+          type: string
+          description: The business partner to audit
+        legalBasis:
+          $ref: '#/components/schemas/LegalBasis'
+      required:
+        - businessPartnerId
+        - legalBasis
+    EligibleBusinessPartnerDto:
+      type: object
+      properties:
+        businessPartnerId:
+          type: string
+        name:
+          type: string
+          description: Display name of the business partner
+          example: "Goldschmelze AG"
+      required:
+        - businessPartnerId
+        - name
+    GetActionListResponseDto:
+      type: object
+      properties:
+        actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActionItemDto'
+      required:
+        - actions
+    ActionItemDto:
+      type: object
+      properties:
+        key:
+          type: string
+          description: Internal identifier of the action
+          enum:
+            - SCHEDULE_AUDIT
+            - CONFIRM_AUDIT_DATE
+            - DELETE_MANUAL_AUDIT_CASE
+            - CANCEL_AUDIT
+            - START_AUDIT
+            - CLOSE_AUDIT
+            - UPDATE_AUDIT_DATE
+            - VIEW_DOCUMENTS
+            - REQUEST_DOCUMENTS
+            - REVIEW_AUDIT_REQUEST
+            - PROPOSE_AUDIT_DATES
+            - SUBMIT_AUDIT_DOCUMENTS
+          example: DELETE_MANUAL_AUDIT_CASE
+        enabled:
+          type: boolean
+          description: is the action enabled or not
+        primary:
+          type: boolean
+          description: is primary action
+      required:
+        - key
+        - enabled
+        - primary
+    SchedulingMode:
+      type: string
+      description: The mode of scheduling chosen by the MA
+      enum:
+        - DATE_RANGE
+        - BINDING_REQUEST
+    SchedulingStatus:
+      type: string
+      description: Current status of the scheduling flow
+      enum:
+        - AWAITING_BP_RESPONSE
+        - AWAITING_EMK_CONFIRMATION
+    StartAuditSchedulingRequestDto:
+      type: object
+      required:
+        - mode
+        - messageToBp
+        - auditDurationInDays
+      properties:
+        mode:
+          $ref: '#/components/schemas/SchedulingMode'
+        requestedRangeStartOn:
+          type: string
+          format: date
+          description: Start of the requested date range; required for DATE_RANGE and today or later
+          example: "2026-08-01"
+        requestedRangeEndOn:
+          type: string
+          format: date
+          description: End of the requested date range; at least 13 calendar days after the start
+          example: "2026-08-31"
+        requestedDate:
+          type: string
+          format: date
+          description: The specific binding date requested; required for BINDING_REQUEST and today or later
+          example: "2026-08-15"
+        messageToBp:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          pattern: '.*\S.*'
+          description: Non-blank message to include in the business partner notification
+        auditDurationInDays:
+          type: number
+          format: decimal
+          multipleOf: 0.5
+          minimum: 0.5
+          maximum: 5
+          description: Duration of the audit in days, from 0.5 to 5.0 in 0.5-day steps
+          example: 2.0
+    ProposeAuditDatesRequestDto:
+      type: object
+      required:
+        - proposedAuditDates
+      properties:
+        proposedAuditDates:
+          type: array
+          items:
+            type: string
+            format: date
+          minItems: 1
+          maxItems: 3
+          description: >
+            Distinct, non-past audit start dates shared by both scheduling modes. DATE_RANGE
+            requires exactly 3 dates whose full audit duration fits in the requested interval;
+            BINDING_REQUEST permits 1 to 3 dates in its inclusive alternative proposal interval.
+          example: ["2027-08-10", "2027-08-17", "2027-08-22"]
+    ConfirmAuditDateRequestDto:
+      type: object
+      required:
+        - auditOn
+      properties:
+        auditOn:
+          type: string
+          format: date
+          description: The confirmed audit date, must be one of the proposed dates
+          example: "2026-08-17"
+    InfoBannerKey:
+      type: string
+      description: >-
+        Identifies a banner to display. Employees receive all matching banners;
+        business partners receive at most one, selected by priority.
+      enum:
+        - SCHEDULE_REQUIRED
+        - AUDIT_DATE_CONFIRMATION_REQUIRED
+        - AWAITING_AUDIT_PROPOSAL
+        - CLOSE_AUDIT
+        - CLOSED
+        - CANCELED
+        - AUDIT_DATE_PROPOSALS_REQUIRED
+        - AUDIT_DATE_ACCEPTANCE_REQUIRED
+        - AWAITING_EMK_CONFIRMATION
+        - INITIAL_DOCUMENTS_REQUIRED
+        - DOCUMENTS_REQUIRED
+        - SUBMIT_DOCUMENTS_FOR_REVIEW
+        - INITIAL_DOCUMENTS_SUBMITTED
+        - DOCUMENTS_SUBMITTED
+        - AUDIT_ONGOING
+        - UPLOAD_REPORT
+    InfoBannerResponseDto:
+      type: object
+      required:
+        - bannerKeys
+      properties:
+        bannerKeys:
+          type: array
+          items:
+            $ref: '#/components/schemas/InfoBannerKey'
+          description: Banners in display order; empty when none applies
+    RequestDocumentsRequestDto:
+      type: object
+      required:
+        - flaggedFileNames
+        - remark
+      properties:
+        flaggedFileNames:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            minLength: 1
+          description: Names of the uploaded files the business partner has to upload again
+        remark:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          description: The message to the business partner
+    CancelAuditCaseRequestDto:
+      type: object
+      required:
+        - cancelReason
+      properties:
+        cancelReason:
+          type: string
+          description: The reason why the audit case is canceled
+          minLength: 1
+          maxLength: 1000
+    AuditCaseDetailDto:
+      type: object
+      required:
+        - id
+        - status
+        - businessId
+        - businessPartner
+        - legalBasis
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/AuditStatus'
+        businessId:
+          type: string
+          description: Business identifier (e.g. 270217-PMAC-00-123456)
+          example: "270217-PMAC-00-123456"
+        businessPartner:
+          $ref: '#/components/schemas/BusinessPartnerDto'
+        legalBasis:
+          $ref: '#/components/schemas/LegalBasis'
+        auditOrigin:
+          $ref: '#/components/schemas/AuditOrigin'
+          description: The origin of the audit case
+        applicationId:
+          type: string
+          format: uuid
+          description: The application ID if origin is APPLICATION, null otherwise
+        applicationBusinessId:
+          type: string
+          description: The business ID of the linked application if origin is APPLICATION
+        applicationType:
+          type: string
+          description: The type of the linked application if origin is APPLICATION
+        scheduling:
+          $ref: '#/components/schemas/AuditSchedulingDto'
+        auditOn:
+          type: string
+          format: date
+        auditDuration:
+          type: number
+        cancelReason:
+          type: string
+        registrationDetailType:
+          type: string
+        documentReview:
+          $ref: '#/components/schemas/AuditDocumentReviewDto'
+    AuditDocumentReviewDto:
+      type: object
+      required:
+        - status
+        - flaggedFileNames
+        - uploadedFileNames
+      properties:
+        status:
+          $ref: '#/components/schemas/DocumentReviewStatus'
+        flaggedFileNames:
+          type: array
+          items:
+            type: string
+        lastRequestRemark:
+          type: string
+        lastRequestedAt:
+          type: string
+          format: date-time
+        uploadedFileNames:
+          type: array
+          items:
+            type: string
+    DocumentReviewStatus:
+      type: string
+      enum:
+        - DOCUMENTS_REQUIRED
+        - DOCUMENTS_SUBMITTED
+        - COMPLETE
+    BusinessPartnerDto:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          example: "Goldschmelze AG"
+        addressStreet:
+          type: string
+          example: "Bundesgasse"
+        addressNumber:
+          type: string
+          example: "3"
+        addressCity:
+          type: string
+          example: "Bern"
+        addressZipCode:
+          type: string
+          example: "3003"
+        addressCountry:
+          type: string
+          description: ISO 3166-1 alpha-2 country code of the business partner address
+          example: "CH"
+        phoneNumber:
+          type: string
+          example: "+41 58 462 00 00"
+        email:
+          type: string
+          example: "info@goldschmelze.ch"
+    AuditSchedulingDto:
+      type: object
+      required:
+        - mode
+        - status
+      properties:
+        mode:
+          $ref: '#/components/schemas/SchedulingMode'
+        status:
+          $ref: '#/components/schemas/SchedulingStatus'
+        requestedRangeStartOn:
+          type: string
+          format: date
+          description: Start of the requested date range (DATE_RANGE mode)
+        requestedRangeEndOn:
+          type: string
+          format: date
+          description: End of the requested date range (DATE_RANGE mode)
+        requestedAuditOn:
+          type: string
+          format: date
+          description: The specific binding date requested (BINDING_REQUEST mode)
+        proposedAuditDates:
+          type: array
+          items:
+            type: string
+            format: date
+          description: Dates proposed by the business partner
+        allowedProposalEndOn:
+          type: string
+          format: date
+          description: >
+            Computed upper bound for GP proposals.
+            MIN(requestedAuditOn + 60 days, registrationExpiry - 30 days).
+            Only relevant for BINDING_REQUEST mode when GP proposes alternatives.
+        messageToBp:
+          type: string
+    GetAuditCasesPageResponseDto:
+      type: object
+      required:
+        - content
+        - pageNumber
+        - pageSize
+        - totalElements
+        - totalPages
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditCaseListItemDto'
+        pageNumber:
+          type: integer
+          description: Current page number (zero-based)
+          example: 0
+        pageSize:
+          type: integer
+          description: Number of items per page
+          example: 10
+        totalElements:
+          type: integer
+          description: Total number of elements
+          example: 100
+        totalPages:
+          type: integer
+          description: Total number of pages
+          example: 10
+    AuditCaseListItemDto:
+      type: object
+      required:
+        - id
+        - businessId
+        - status
+        - businessPartnerName
+        - auditOrigin
+        - legalBasis
+      properties:
+        id:
+          type: string
+          format: uuid
+        businessId:
+          type: string
+          description: Business identifier (e.g. 270217-PMAC-00-123456)
+          example: "270217-PMAC-00-123456"
+        status:
+          $ref: '#/components/schemas/AuditStatus'
+        businessPartnerName:
+          type: string
+          example: "Goldschmelze AG"
+        lastAuditCase:
+          type: object
+          description: Last completed audit for this business partner (null if none)
+          required:
+            - auditOn
+            - id
+          properties:
+            id:
+              type: string
+              format: uuid
+            auditOn:
+              type: string
+              format: date
+        auditOn:
+          type: string
+          format: date
+          description: The confirmed/planned audit date (null if not yet scheduled)
+        openActions:
+          type: array
+          items:
+            $ref: '#/components/schemas/OpenActionDto'
+        auditOrigin:
+          $ref: '#/components/schemas/AuditOrigin'
+        legalBasis:
+          $ref: '#/components/schemas/LegalBasis'
+        applicationType:
+          type: string
+        registrationDetailType:
+          type: string
+    OpenActionDto:
+      type: object
+      required:
+        - openActionKey
+      properties:
+        openActionKey:
+          type: string
+          description: >
+            Indicates what action is currently pending for this audit case.
+            Used in the list view to show whose turn it is.
+          enum:
+            - SCHEDULE_AUDIT
+            - CONFIRM_PROPOSED_DATES
+            - RESPOND_TO_DATE_REQUEST
+            - UPLOAD_DOCUMENTS
+            - REVIEW_DOCUMENTS
+        responsibleActor:
+          $ref: '#/components/schemas/ActorType'
+          description: Who needs to act next (EMPLOYEE_EMK or BUSINESS_PARTNER), null if no action pending

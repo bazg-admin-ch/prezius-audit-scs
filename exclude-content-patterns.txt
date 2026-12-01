@@ -1,0 +1,3 @@
+# Intentional invalid URL in audit-info-banner.service.spec.ts: verifies credentials are rejected.
+# The pipeline compares TruffleHog's redacted value, not the original test literal.
+"https://user:********@example.test"

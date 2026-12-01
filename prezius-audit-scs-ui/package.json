@@ -1,0 +1,96 @@
+{
+  "name": "prezius-audit-scs-ui",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "scripts": {
+    "check-licenses": "jeap-frontend-license-checker",
+    "prebuild": "npm run check-licenses && npm run generate-license-file",
+    "prebuild-prod": "npm run check-licenses && npm run generate-license-file",
+    "generate-license-file": "jeap-frontend-license-checker notices && jeap-frontend-license-checker notices --out src/assets/THIRD-PARTY-LICENSES.md --texts folder --texts-dir third-party-licenses",
+    "generate": "openapi-generator-cli generate -i ../prezius-audit-scs-ui-api/src/main/resources/prezius-audit-scs-ui-api.yaml -g typescript-angular -o src/app/modules/openapi --additional-properties fileNaming=kebab-case,withInterfaces=true,ngVersion=21.0.0 --generate-alias-as-model",
+    "start": "ng serve --port 4265",
+    "build": "ng build --base-href /prezius-audit/",
+    "build-dev": "ng build -c development --base-href /prezius-audit/",
+    "build-prod": "ng build -c production --base-href /prezius-audit/",
+    "test": "ng test",
+    "test:ci": "ng test --watch=false --silent",
+    "lint": "ng lint",
+    "lint-fix": "ng lint --fix",
+    "prettier": "prettier --write \"**/*.{ts,html,scss,json,js}\"",
+    "prettier:check": "prettier --check \"**/*.{ts,html,scss,json,js}\"",
+    "lint-and-prettier:check": "npm run lint && npm run prettier:check",
+    "format": "npm run lint -- --fix && npm run prettier"
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/animations": "21.2.26",
+    "@angular/cdk": "21.2.14",
+    "@angular/common": "21.2.26",
+    "@angular/compiler": "21.2.26",
+    "@angular/core": "21.2.26",
+    "@angular/forms": "21.2.26",
+    "@angular/platform-browser": "21.2.26",
+    "@angular/platform-browser-dynamic": "21.2.26",
+    "@angular/router": "21.2.26",
+    "@ngrx/signals": "21.1.1",
+    "@ngrx/store": "21.1.1",
+    "@ngrx/store-devtools": "21.1.1",
+    "@ngx-translate/core": "^17.0.0",
+    "@ngx-translate/http-loader": "^17.0.0",
+    "@popperjs/core": "^2.0.0",
+    "@quadrel-enterprise-ui/auth": "^21.2.0",
+    "@quadrel-enterprise-ui/browser-check": "^21.0.1",
+    "@quadrel-enterprise-ui/framework": "21.21.0",
+    "@quadrel-enterprise-ui/language": "^21.0.1",
+    "ngx-translate-multi-http-loader": "^3.0.0",
+    "rxjs": "~7.8.1",
+    "tslib": "^2.6.3",
+    "zone.js": "0.16.3"
+  },
+  "devDependencies": {
+    "@angular-builders/jest": "21.0.4",
+    "@angular-devkit/build-angular": "21.2.30",
+    "@angular-devkit/schematics": "21.2.30",
+    "@angular-eslint/builder": "21.4.0",
+    "@angular-eslint/eslint-plugin": "21.4.0",
+    "@angular-eslint/eslint-plugin-template": "21.4.0",
+    "@angular-eslint/template-parser": "21.4.0",
+    "@angular/build": "21.2.30",
+    "@angular/cli": "21.2.30",
+    "@angular/compiler-cli": "21.2.26",
+    "@jeap/jeap-frontend-license-checker": "1.0.2",
+    "@types/jest": "30.0.0",
+    "@types/node": "22.20.5",
+    "@openapitools/openapi-generator-cli": "2.42.2",
+    "@typescript-eslint/eslint-plugin": "8.72.2",
+    "@typescript-eslint/parser": "8.72.2",
+    "ajv": "8.20.0",
+    "eslint": "8.57.1",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-prettier": "5.5.7",
+    "jest": "30.5.2",
+    "jest-environment-jsdom": "30.5.2",
+    "jest-preset-angular": "16.2.0",
+    "jest-sonar-reporter": "2.0.0",
+    "ng-mocks": "14.18.6",
+    "prettier": "3.10.1",
+    "typescript": "5.9.3"
+  },
+  "jest": {
+    "testResultsProcessor": "jest-sonar-reporter"
+  },
+  "jestSonar": {
+    "reportPath": "./coverage/sonarQube",
+    "reportFile": "sqr.xml",
+    "indent": 4,
+    "sonar56x": true
+  },
+  "lint-staged": {
+    "**/*.{js,ts,md,html,json}": [
+      "prettier --write"
+    ],
+    "**/*.ts": [
+      "ng-lint-staged lint --fix --"
+    ]
+  }
+}

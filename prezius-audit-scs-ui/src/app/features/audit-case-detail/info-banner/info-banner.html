@@ -1,0 +1,7 @@
+<div class="info-banner-container">
+  <qd-icon [icon]="getIcon()" class="info-banner-icon"></qd-icon>
+  <div class="info-banner-content">
+    <p class="info-banner-title">{{ title }}</p>
+    <div class="info-banner-text" [innerHTML]="renderedText" (click)="selectAction($event)"></div>
+  </div>
+</div>

@@ -1,0 +1,41 @@
+publiccodeYmlVersion: 0.4.0
+name: prezius-audit-scs
+url: https://github.com/bazg-admin-ch/prezius-audit-scs
+softwareVersion: "1.0.1"
+platforms:
+  - web
+categories:
+  - business-process-management
+developmentStatus: stable
+softwareType: standalone/web
+description:
+  en:
+    shortDescription: Audit case management, scheduling and document review for precious-metal control business partners.
+    longDescription: >-
+      Prezius Audit coordinates audits of business partners in the Swiss Federal Office
+      for Customs and Border Security's precious-metal control system. Staff create and
+      manage audit cases, while business partners and staff coordinate audit dates through
+      a scheduling workflow. Document requests and submissions support preparation and
+      review. The web interface displays audit progress and available actions, and the
+      service supports starting, closing and cancelling audit cases.
+    features:
+      - Create and manage audit cases for business partners
+      - Propose, accept and confirm audit dates
+      - Request and review documents and display audit progress
+legal:
+  license: Apache-2.0
+  mainCopyrightOwner: Bundesamt für Zoll und Grenzsicherheit BAZG
+  repoOwner: Bundesamt für Zoll und Grenzsicherheit BAZG
+maintenance:
+  type: internal
+  contacts:
+    - name: ALVA
+      email: alva@bazg.admin.ch
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - de
+    - fr
+    - it
+    - en
+releaseDate: "2026-11-25"

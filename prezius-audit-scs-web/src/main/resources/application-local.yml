@@ -1,0 +1,95 @@
+jeap:
+  reaction:
+    observer:
+      enabled: false
+  security:
+    oauth2:
+      resourceserver:
+        authorization-server:
+          issuer: "http://localhost:8181"
+          jwk-set-uri: "${jeap.security.oauth2.resourceserver.authorization-server.issuer}/.well-known/jwks.json"
+  monitor:
+    prometheus:
+      password: "{noop}secret"
+  messaging:
+    kafka:
+      message-type-encryption-disabled: true
+      bootstrapServers: "http://localhost:9092"
+      schemaRegistryUrl: "http://localhost:7781"
+      username: user
+      password: user-secret
+      securityProtocol: SASL_PLAINTEXT
+      set-compatibility-mode-none: true
+    authentication:
+      subscriber:
+        require-signature: false
+
+#Store the client secret plain text for dev like environments
+springdoc:
+  swagger-ui:
+    oauth:
+      client-secret: secret
+
+spring:
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    driver-class-name: org.postgresql.Driver
+    url: "jdbc:postgresql://localhost:5465/prezius-audit-service-db-local"
+    username: prezius
+    password: secret
+    hikari:
+      schema: data
+  flyway:
+    locations: classpath:db/migration/common,classpath:db/migration/with_postgresql,classpath:db/migration/not_prod,classpath:db/migration/dev_and_local
+  security:
+    oauth2:
+      client:
+        registration:
+          prezius-audit-service:
+            client-id: "prezius-client"
+            client-secret: "secret"
+            authorization-grant-type: "client_credentials"
+            provider: "default-provider"
+        provider:
+          default-provider:
+            issuer-uri: "${jeap.security.oauth2.resourceserver.authorization-server.issuer}"
+
+frontend:
+  auth:
+    applicationUrl: http://localhost:4265
+    logoutRedirectUri: http://localhost:4265
+    mockPams: true
+    pamsEnvironment: DEV
+    use-auto-login: false
+
+prezius-urls:
+  input-service-root-url: http://localhost:4205/prezius-input/
+  register-service-root-url: http://localhost:4290/prezius-register/
+  application-service-root-url: http://localhost:4297/prezius-application/
+  matchmaking-service-root-url: http://localhost:4221/prezius-matchmaking/
+  billing-service-root-url: http://localhost:4203/prezius-billing/
+  reporting-service-root-url: http://localhost:4206/prezius-reporting/
+  order-service-root-url: http://localhost:4200/prezius-order/
+  analysis-service-root-url: http://localhost:4269/prezius-analysis/
+  audit-service-root-url: http://localhost:4265/prezius-audit
+
+adapter:
+  chartera-output:
+    ui-base-url: https://dev-chartera-output.example.com
+  datahub:
+    api-url: "http://localhost:9999/datahub-businesspartner/api/v4/businesspartner"
+  prezius:
+    register:
+      api-url: "http://localhost:8690/prezius-register"
+      client-id: ${adapter.prezius.client-id}
+    application:
+      api-url: "http://localhost:8097/prezius-application"
+      client-id: ${adapter.prezius.client-id}
+
+togglz:
+  features:
+    PREZIUS_TEST_FEATURE_FLAG:
+      enabled: true
+
+server:
+  port: 8065

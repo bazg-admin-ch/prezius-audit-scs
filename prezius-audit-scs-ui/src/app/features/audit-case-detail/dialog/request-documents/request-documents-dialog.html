@@ -1,0 +1,43 @@
+<qd-dialog data-test-id="request-documents-dialog">
+  @if (requestStore.pending()) {
+    <qd-spinner data-test-id="request-documents-loading"></qd-spinner>
+  }
+  <qd-text-section [hidden]="requestStore.pending()">
+    <qd-text-section-paragraph>
+      {{ 'i18n.detail.requestDocuments.description' | translate }}
+    </qd-text-section-paragraph>
+    <qd-text-section-headline>
+      {{ 'i18n.detail.requestDocuments.selectFiles' | translate }}
+    </qd-text-section-headline>
+    <qd-table [config]="tableConfig" data-test-id="request-documents-files"></qd-table>
+    <form [formGroup]="form">
+      <qd-richtext
+        formControlName="remark"
+        [config]="remarkConfig"
+        data-test-id="request-documents-remark"
+      ></qd-richtext>
+    </form>
+    @if (requestStore.error(); as error) {
+      <p class="error" data-test-id="request-documents-error">
+        {{ 'i18n.detail.requestDocuments.error' | translate }} ({{ error.status }})
+      </p>
+    }
+  </qd-text-section>
+
+  <qd-dialog-action>
+    <button
+      qdButton
+      qdButtonGhost
+      color="secondary"
+      type="button"
+      [disabled]="requestStore.pending()"
+      (click)="cancel()"
+      data-test-id="request-documents-cancel"
+    >
+      {{ 'i18n.detail.requestDocuments.cancel' | translate }}
+    </button>
+    <button qdButton type="button" [disabled]="!canSubmit()" (click)="submit()" data-test-id="request-documents-submit">
+      {{ 'i18n.detail.requestDocuments.submit' | translate }}
+    </button>
+  </qd-dialog-action>
+</qd-dialog>

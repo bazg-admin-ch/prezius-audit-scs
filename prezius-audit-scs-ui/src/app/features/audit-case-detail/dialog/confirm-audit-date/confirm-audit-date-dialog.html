@@ -1,0 +1,52 @@
+<qd-dialog data-test-id="confirm-audit-date-dialog">
+  <div role="radiogroup" [attr.aria-label]="'i18n.detail.confirmDate.title' | translate">
+    @for (option of proposedDates; track option.value) {
+      <div class="proposed-date-option">
+        <label>
+          <input
+            type="radio"
+            name="confirmedAuditOn"
+            [value]="option.value"
+            [checked]="selectedDate() === option.value"
+            [disabled]="!isSelectable(option) || confirmationStore.pending()"
+            (change)="selectDate(option.value)"
+            data-test-id="confirm-audit-date-option"
+          />
+          {{ option.date ? (option.date | date: 'dd.MM.yyyy') : option.value }}
+        </label>
+      </div>
+    }
+  </div>
+  <p data-test-id="confirm-audit-date-question">{{ 'i18n.detail.confirmDate.question' | translate }}</p>
+  @if (confirmationStore.error(); as error) {
+    <p class="error" data-test-id="confirm-audit-date-error">
+      {{ 'i18n.detail.confirmDate.error' | translate }} ({{ error.status }})
+    </p>
+  }
+  @if (confirmationStore.pending()) {
+    <qd-spinner data-test-id="confirm-audit-date-loading"></qd-spinner>
+  }
+  <qd-dialog-action>
+    <button
+      qdButton
+      qdButtonGhost
+      color="secondary"
+      type="button"
+      [disabled]="confirmationStore.pending()"
+      (click)="cancel()"
+      data-test-id="confirm-audit-date-cancel"
+    >
+      {{ 'i18n.detail.confirmDate.cancel' | translate }}
+    </button>
+    <button
+      qdButton
+      color="primary"
+      type="button"
+      [disabled]="!canConfirm()"
+      (click)="confirm()"
+      data-test-id="confirm-audit-date-submit"
+    >
+      {{ 'i18n.detail.confirmDate.submit' | translate }}
+    </button>
+  </qd-dialog-action>
+</qd-dialog>

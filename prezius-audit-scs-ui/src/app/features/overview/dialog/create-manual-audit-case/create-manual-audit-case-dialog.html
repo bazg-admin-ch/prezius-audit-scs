@@ -1,0 +1,62 @@
+<qd-dialog data-test-id="create-manual-audit-case-dialog">
+  <form [formGroup]="form">
+    <qd-dropdown
+      formControlName="legalBasis"
+      [config]="legalBasisConfig"
+      data-test-id="create-audit-type"
+    ></qd-dropdown>
+    <qd-dropdown
+      formControlName="businessPartnerId"
+      [config]="partnerConfig()"
+      data-test-id="create-audit-partner"
+    ></qd-dropdown>
+  </form>
+  @if (store.eligiblePartnersLoading()) {
+    <qd-spinner data-test-id="create-audit-partners-loading"></qd-spinner>
+  } @else if (store.eligiblePartnersError()) {
+    <p role="alert" data-test-id="create-audit-partners-error">{{ 'i18n.overview.partners.error' | translate }}</p>
+    <button
+      qdButton
+      type="button"
+      [disabled]="pending()"
+      (click)="store.loadEligiblePartners()"
+      data-test-id="create-audit-partners-retry"
+    >
+      {{ 'i18n.overview.partners.retry' | translate }}
+    </button>
+  } @else if (store.eligiblePartners().length === 0) {
+    <p data-test-id="create-audit-partners-empty">{{ 'i18n.overview.partners.empty' | translate }}</p>
+  }
+  <p>{{ 'i18n.overview.create.question' | translate }}</p>
+  @if (pending()) {
+    <qd-spinner data-test-id="create-audit-pending"></qd-spinner>
+  }
+  @if (error(); as requestError) {
+    <p role="alert" data-test-id="create-audit-error">
+      {{ 'i18n.overview.create.error' | translate }} ({{ requestError.status }})
+    </p>
+  }
+  <qd-dialog-action>
+    <button
+      qdButton
+      qdButtonGhost
+      color="secondary"
+      type="button"
+      [disabled]="pending()"
+      (click)="cancel()"
+      data-test-id="create-audit-cancel"
+    >
+      {{ 'i18n.overview.create.cancel' | translate }}
+    </button>
+    <button
+      qdButton
+      color="primary"
+      type="button"
+      [disabled]="!canSubmit()"
+      (click)="confirm()"
+      data-test-id="create-audit-confirm"
+    >
+      {{ 'i18n.overview.create.confirm' | translate }}
+    </button>
+  </qd-dialog-action>
+</qd-dialog>

@@ -1,0 +1,48 @@
+<qd-dialog>
+  @if (loading()) {
+    <qd-spinner data-test-id="start-audit-loading"></qd-spinner>
+  } @else {
+    <qd-text-section>
+      <qd-text-section-headline>
+        {{ 'i18n.detail.startAudit.question' | translate }}
+      </qd-text-section-headline>
+      <qd-checkboxes
+        [(values)]="confirmationValues"
+        [config]="confirmationCheckboxesConfig"
+        data-test-id="start-audit-confirmation"
+      ></qd-checkboxes>
+      <qd-text-section-paragraph>
+        {{ 'i18n.detail.startAudit.confirmation' | translate }}
+      </qd-text-section-paragraph>
+      @if (error(); as requestError) {
+        <qd-text-section-paragraph data-test-id="start-audit-error">
+          {{ 'i18n.detail.startAudit.error' | translate }} ({{ requestError.status }})
+        </qd-text-section-paragraph>
+      }
+    </qd-text-section>
+  }
+
+  <qd-dialog-action>
+    <button
+      qdButton
+      qdButtonGhost
+      color="secondary"
+      type="button"
+      [disabled]="loading()"
+      (click)="cancel()"
+      data-test-id="start-audit-cancel"
+    >
+      {{ 'i18n.detail.startAudit.cancel' | translate }}
+    </button>
+    <button
+      qdButton
+      color="primary"
+      type="button"
+      [disabled]="!isConfirmationChecked() || loading()"
+      (click)="startAudit()"
+      data-test-id="start-audit-confirm"
+    >
+      {{ 'i18n.detail.startAudit.confirm' | translate }}
+    </button>
+  </qd-dialog-action>
+</qd-dialog>

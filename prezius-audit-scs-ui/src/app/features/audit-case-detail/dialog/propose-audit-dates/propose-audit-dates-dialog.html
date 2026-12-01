@@ -1,0 +1,105 @@
+<qd-dialog data-test-id="propose-audit-dates-dialog">
+  @if (proposalsStore.pending()) {
+    <qd-spinner data-test-id="propose-audit-dates-loading"></qd-spinner>
+  } @else {
+    <form class="propose-audit-dates-form" [formGroup]="form">
+      @if (infoBannerConfig(); as config) {
+        <qd-page-info-banner data-test-id="propose-audit-dates-notice" [config]="config"></qd-page-info-banner>
+      }
+
+      <section data-test-id="propose-audit-dates-request">
+        <p>{{ 'i18n.detail.proposeDates.requestedRange' | translate }}</p>
+        <p>{{ rangeStart | date: 'dd.MM.yyyy' }} – {{ rangeEnd | date: 'dd.MM.yyyy' }}</p>
+        <p>
+          {{ 'i18n.detail.proposeDates.duration' | translate }}: {{ duration }}
+          {{ 'i18n.detail.appointment.durationUnit' | translate }}
+        </p>
+      </section>
+
+      <div class="date-option">
+        <qd-datepicker
+          formControlName="first"
+          [config]="dateConfigs[0]"
+          data-test-id="propose-audit-dates-first"
+        ></qd-datepicker>
+        @if (endDateFor(firstControl.value); as endDate) {
+          <span data-test-id="propose-audit-dates-first-end">
+            {{ 'i18n.detail.proposeDates.until' | translate }} {{ endDate | date: 'dd.MM.yyyy' }}
+          </span>
+        }
+      </div>
+      @if (firstControl.hasError('outsideRange') && firstControl.touched) {
+        <p class="error">{{ 'i18n.detail.proposeDates.outsideRange' | translate }}</p>
+      }
+
+      <div class="date-option">
+        <qd-datepicker
+          formControlName="second"
+          [config]="dateConfigs[1]"
+          data-test-id="propose-audit-dates-second"
+        ></qd-datepicker>
+        @if (endDateFor(secondControl.value); as endDate) {
+          <span data-test-id="propose-audit-dates-second-end">
+            {{ 'i18n.detail.proposeDates.until' | translate }} {{ endDate | date: 'dd.MM.yyyy' }}
+          </span>
+        }
+      </div>
+      @if (secondControl.hasError('outsideRange') && secondControl.touched) {
+        <p class="error">{{ 'i18n.detail.proposeDates.outsideRange' | translate }}</p>
+      }
+
+      <div class="date-option">
+        <qd-datepicker
+          formControlName="third"
+          [config]="dateConfigs[2]"
+          data-test-id="propose-audit-dates-third"
+        ></qd-datepicker>
+        @if (endDateFor(thirdControl.value); as endDate) {
+          <span data-test-id="propose-audit-dates-third-end">
+            {{ 'i18n.detail.proposeDates.until' | translate }} {{ endDate | date: 'dd.MM.yyyy' }}
+          </span>
+        }
+      </div>
+      @if (thirdControl.hasError('outsideRange') && thirdControl.touched) {
+        <p class="error">{{ 'i18n.detail.proposeDates.outsideRange' | translate }}</p>
+      }
+      @if (form.hasError('duplicateDates') && form.touched) {
+        <p class="error" data-test-id="propose-audit-dates-duplicate-error">
+          {{ 'i18n.detail.proposeDates.duplicateDates' | translate }}
+        </p>
+      }
+      @if (proposalsStore.error(); as error) {
+        <p class="error" data-test-id="propose-audit-dates-error">
+          {{ 'i18n.detail.proposeDates.error' | translate }} ({{ error.status }})
+        </p>
+      }
+      <p data-test-id="propose-audit-dates-confirmation">
+        {{ 'i18n.detail.proposeDates.confirmation' | translate }}
+      </p>
+    </form>
+  }
+
+  <qd-dialog-action>
+    <button
+      qdButton
+      qdButtonGhost
+      color="secondary"
+      type="button"
+      [disabled]="proposalsStore.pending()"
+      (click)="cancel()"
+      data-test-id="propose-audit-dates-cancel"
+    >
+      {{ 'i18n.detail.proposeDates.cancel' | translate }}
+    </button>
+    <button
+      qdButton
+      color="primary"
+      type="button"
+      [disabled]="!canPropose || form.invalid || proposalsStore.pending()"
+      (click)="submit()"
+      data-test-id="propose-audit-dates-submit"
+    >
+      {{ 'i18n.detail.proposeDates.submit' | translate }}
+    </button>
+  </qd-dialog-action>
+</qd-dialog>

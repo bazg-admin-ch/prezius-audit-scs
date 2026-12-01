@@ -1,0 +1,16 @@
+package ch.admin.bazg.prezius.audit.domain.valueobject;
+
+public enum AuditActionKey {
+    SCHEDULE_AUDIT,
+    CONFIRM_AUDIT_DATE,
+    DELETE_MANUAL_AUDIT_CASE,
+    CANCEL_AUDIT,
+    START_AUDIT,
+    CLOSE_AUDIT,
+    UPDATE_AUDIT_DATE,
+    VIEW_DOCUMENTS,
+    REQUEST_DOCUMENTS,
+    REVIEW_AUDIT_REQUEST,
+    PROPOSE_AUDIT_DATES,
+    SUBMIT_AUDIT_DOCUMENTS
+}

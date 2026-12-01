@@ -1,0 +1,6 @@
+node_modules
+dist
+coverage
+target
+src/app/modules/openapi
+src/assets/i18n

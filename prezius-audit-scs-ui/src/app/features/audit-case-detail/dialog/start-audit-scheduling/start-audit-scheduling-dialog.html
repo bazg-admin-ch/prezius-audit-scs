@@ -1,0 +1,119 @@
+<qd-dialog data-test-id="start-audit-scheduling-dialog">
+  @if (schedulingStore.pending()) {
+    <qd-spinner data-test-id="start-audit-scheduling-loading"></qd-spinner>
+  } @else {
+    <form class="start-audit-scheduling-form" [formGroup]="form">
+      @if (previousConfirmedAuditOn; as auditOn) {
+        <section data-test-id="start-audit-scheduling-previous-appointment">
+          <h3>{{ 'i18n.detail.startScheduling.previousAppointment' | translate }}</h3>
+          <p>
+            {{ auditOn | date: 'dd.MM.yyyy' }}
+            @if (previousConfirmedAuditUntil; as auditUntil) {
+              – {{ auditUntil | date: 'dd.MM.yyyy' }}
+            }
+          </p>
+        </section>
+      }
+
+      <qd-radio-buttons formControlName="mode" [config]="modeConfig" data-test-id="start-audit-scheduling-mode">
+      </qd-radio-buttons>
+      @if (modeControl.value === SchedulingMode.DateRange) {
+        <qd-dropdown
+          formControlName="auditDurationInDays"
+          [config]="durationConfig"
+          data-test-id="start-audit-scheduling-duration"
+        ></qd-dropdown>
+      } @else {
+        <qd-input
+          formControlName="auditDurationInDays"
+          [config]="durationInputConfig"
+          data-test-id="start-audit-scheduling-duration-input"
+        ></qd-input>
+      }
+
+      @if (modeControl.value === SchedulingMode.DateRange) {
+        <qd-datepicker
+          formControlName="requestedRangeStartOn"
+          [config]="rangeStartDateConfig"
+          data-test-id="start-audit-scheduling-range-start"
+        ></qd-datepicker>
+        @if (rangeStartControl.hasError('minimumDate') && rangeStartControl.touched) {
+          <p class="error" data-test-id="start-audit-scheduling-range-start-error">
+            {{ 'i18n.detail.startScheduling.minimumDate' | translate }}
+          </p>
+        }
+        <qd-datepicker
+          formControlName="requestedRangeEndOn"
+          [config]="rangeEndDateConfig"
+          data-test-id="start-audit-scheduling-range-end"
+        ></qd-datepicker>
+        @if (rangeEndControl.hasError('minimumRange') && rangeEndControl.touched) {
+          <p class="error" data-test-id="start-audit-scheduling-range-error">
+            {{ 'i18n.detail.startScheduling.minimumRange' | translate }}
+          </p>
+        }
+      } @else {
+        <qd-datepicker
+          formControlName="requestedDate"
+          [config]="bindingDateConfig"
+          data-test-id="start-audit-scheduling-binding-date"
+        ></qd-datepicker>
+        @if (bindingDateControl.hasError('minimumDate') && bindingDateControl.touched) {
+          <p class="error" data-test-id="start-audit-scheduling-binding-date-error">
+            {{ 'i18n.detail.startScheduling.minimumDate' | translate }}
+          </p>
+        }
+      }
+
+      <qd-textarea
+        formControlName="messageToBp"
+        [config]="messageConfig"
+        data-test-id="start-audit-scheduling-message"
+      ></qd-textarea>
+      @if (messageControl.hasError('nonBlank') && messageControl.touched) {
+        <p class="error" data-test-id="start-audit-scheduling-message-error">
+          {{ 'i18n.detail.startScheduling.messageRequired' | translate }}
+        </p>
+      }
+
+      @if (modeControl.value === SchedulingMode.DateRange) {
+        <qd-page-info-banner
+          [config]="infoBannerConfig"
+          data-test-id="start-audit-scheduling-info-banner"
+        ></qd-page-info-banner>
+      }
+
+      @if (schedulingStore.error(); as error) {
+        <p class="error" data-test-id="start-audit-scheduling-error">
+          {{ 'i18n.detail.startScheduling.error' | translate }} ({{ error.status }})
+        </p>
+      }
+    </form>
+  }
+
+  <qd-dialog-action>
+    <button
+      qdButton
+      qdButtonGhost
+      color="secondary"
+      type="button"
+      [disabled]="schedulingStore.pending()"
+      (click)="cancel()"
+      data-test-id="start-audit-scheduling-cancel"
+    >
+      {{ 'i18n.detail.startScheduling.cancel' | translate }}
+    </button>
+    <button
+      qdButton
+      color="primary"
+      type="button"
+      [disabled]="form.invalid || schedulingStore.pending()"
+      (click)="submit()"
+      data-test-id="start-audit-scheduling-submit"
+    >
+      {{
+        (isRescheduling ? 'i18n.detail.startScheduling.submitChange' : 'i18n.detail.startScheduling.submit') | translate
+      }}
+    </button>
+  </qd-dialog-action>
+</qd-dialog>

@@ -1,0 +1,11 @@
+**/dist
+**/coverage
+**/.vscode
+**/.nyc_output
+**/.github
+**/node_modules
+**/target
+package-lock.json
+.angular/**
+**/modules
+**/src/assets/i18n

@@ -1,0 +1,80 @@
+<qd-dialog data-test-id="binding-alternative-dates-dialog">
+  <qd-page-info-banner
+    data-test-id="binding-alternative-dates-notice"
+    [config]="infoBannerConfig"
+  ></qd-page-info-banner>
+  <p data-test-id="binding-alternative-dates-range">
+    {{
+      'i18n.detail.bindingAlternatives.range'
+        | translate: { start: (requestedOn | date: 'dd.MM.yyyy'), end: (allowedEnd | date: 'dd.MM.yyyy') }
+    }}
+  </p>
+  @if (!canPropose) {
+    <p class="error" data-test-id="binding-alternative-dates-empty-range">
+      {{ 'i18n.detail.bindingAlternatives.emptyRange' | translate }}
+    </p>
+  }
+  <form [formGroup]="form">
+    <qd-datepicker
+      formControlName="first"
+      [config]="dateConfigs[0]"
+      data-test-id="binding-alternative-dates-first"
+    ></qd-datepicker>
+    <qd-datepicker
+      formControlName="second"
+      [config]="dateConfigs[1]"
+      data-test-id="binding-alternative-dates-second"
+    ></qd-datepicker>
+    <qd-datepicker
+      formControlName="third"
+      [config]="dateConfigs[2]"
+      data-test-id="binding-alternative-dates-third"
+    ></qd-datepicker>
+    @if (
+      (firstControl.hasError('outsideRange') && firstControl.touched) ||
+      (secondControl.hasError('outsideRange') && secondControl.touched) ||
+      (thirdControl.hasError('outsideRange') && thirdControl.touched)
+    ) {
+      <p class="error" data-test-id="binding-alternative-dates-range-error">
+        {{ 'i18n.detail.bindingAlternatives.outsideRange' | translate }}
+      </p>
+    }
+    @if (form.hasError('duplicateDates') && form.touched) {
+      <p class="error" data-test-id="binding-alternative-dates-duplicate-error">
+        {{ 'i18n.detail.bindingAlternatives.duplicateDates' | translate }}
+      </p>
+    }
+    @if (proposalsStore.error(); as error) {
+      <p class="error" data-test-id="binding-alternative-dates-error">
+        {{ 'i18n.detail.bindingAlternatives.error' | translate }} ({{ error.status }})
+      </p>
+    }
+    <p>{{ 'i18n.detail.bindingAlternatives.confirmation' | translate }}</p>
+  </form>
+  @if (proposalsStore.pending()) {
+    <qd-spinner data-test-id="binding-alternative-dates-loading"></qd-spinner>
+  }
+  <qd-dialog-action>
+    <button
+      qdButton
+      qdButtonGhost
+      color="secondary"
+      type="button"
+      [disabled]="proposalsStore.pending()"
+      (click)="back()"
+      data-test-id="binding-alternative-dates-back"
+    >
+      {{ 'i18n.detail.bindingAlternatives.back' | translate }}
+    </button>
+    <button
+      qdButton
+      color="primary"
+      type="button"
+      [disabled]="!canPropose || form.invalid || proposalsStore.pending()"
+      (click)="submit()"
+      data-test-id="binding-alternative-dates-submit"
+    >
+      {{ 'i18n.detail.bindingAlternatives.submit' | translate }}
+    </button>
+  </qd-dialog-action>
+</qd-dialog>

@@ -1,0 +1,79 @@
+spring:
+  application:
+    name: prezius-audit-scs
+  messages:
+    basename: adapter.out.kafka.notification.notifications
+    encoding: UTF-8
+    fallback-to-system-locale: false
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: data
+    open-in-view: false
+  flyway:
+    enabled: true
+    default-schema: data
+    locations: classpath:db/migration/common,classpath:db/migration/with_postgresql
+
+server:
+  port: 8080
+  servlet:
+    context-path: /prezius-audit
+  compression:
+    enabled: true
+  tomcat:
+    redirect-context-root: false
+
+springdoc:
+  swagger-ui:
+    oauth:
+      client-id: prezius-client
+    try-it-out-enabled: true
+
+jeap:
+  messaging:
+    kafka:
+      systemName: PREZIUS
+      serviceName: ${spring.application.name}
+      errorTopicName: prezius-messageprocessing-failed
+    authentication:
+      subscriber:
+        require-signature: true
+  security:
+    oauth2:
+      resourceserver:
+        system-name: "prezius"
+  swagger:
+    status: OPEN
+  web:
+    headers:
+      content-security-policy: "default-src 'self' localhost:* *.admin.ch data:; script-src 'self' 'unsafe-inline' *.admin.ch; style-src 'self' 'unsafe-inline'; frame-src 'self' *.admin.ch;"
+    tls:
+      enabled: false
+
+frontend:
+  auth:
+    clientId: prezius-audit-ui
+    authority: ${jeap.security.oauth2.resourceserver.authorization-server.issuer}
+    pamsAppId: "APP05778"
+    use-auto-login: true
+    silent-renew: true
+    system-name: ${jeap.security.oauth2.resourceserver.system-name}
+    renew-user-info-after-token-renew: true
+    tokenAwarePatterns:
+      - '${server.servlet.context-path}/ui-api/.*'
+
+adapter:
+  datahub:
+    client-id: "datahub-client"
+    business-partner-role-emk-code: "ZKH16"
+  prezius:
+    client-id: "prezius-audit-service"
+  notification:
+    application-id: 81
+    business-partner-profile-group: "ZKH16"
+    audit-case-url: ${prezius-urls.audit-service-root-url}/views/audit-case
+  scheduled-jobs:
+    send-audit-date-reminder-cron-expression: "0 0 9 * * MON-FRI"
